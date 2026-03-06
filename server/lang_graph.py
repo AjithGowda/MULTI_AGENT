@@ -1,11 +1,11 @@
-from typing import TypedDict
+from typing import TypedDict, NotRequired
 from langgraph.graph import StateGraph, END
 from agents import symptom_agent, safety_agent, research_agent
 from tools import arxiv_tool
 
 class MedicalRAGState(TypedDict):
     query: str
-    response: str
+    response: NotRequired[str]
 
 def router(state: MedicalRAGState):
     question = state["query"].lower()
@@ -34,7 +34,8 @@ workflow.add_node("safety", run_safety)
 workflow.set_entry_point("symptom")
 workflow.add_conditional_edges("symptom", router, {
     "research": "research",
-    "safety": "safety"
+    "safety": "safety",
+    "symptom": END
 })
 workflow.add_edge("research", END)
 workflow.add_edge("safety", END)    
